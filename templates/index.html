@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Clasificador Diario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --espresso-dark: #251d10;
+      --roast-brown: #4f3926;
+      --caramel-tan: #b68e5c;
+      --cream-parchment: #efe5cf;
+      --ivory-light: #fcfaf5;
+      --ink-text: #251d10;
+      --muted-text: #4f3926;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 16px 60px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink-text);
+      background:
+        linear-gradient(rgba(239, 229, 207, 0.24), rgba(239, 229, 207, 0.30)),
+        url("/static/news.jpg") center center / contain no-repeat fixed,
+       #251d10;
+    }
+
+    .sheet {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+      background: transparent;
+      border-top: 2px solid var(--espresso-dark);
+      border-bottom: 1.5px solid rgba(73, 58, 34, 0.45);
+      padding: 28px 24px 32px;
+    }
+
+    /* Hanging stamp with thread at top-right */
+    .hanging-date {
+      position: absolute;
+      top: -2px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: gentleSwing 2.6s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    .thread {
+      width: 1.5px;
+      height: 22px;
+      background: var(--espresso-dark);
+    }
+
+    .knot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--espresso-dark);
+      margin-top: -2px;
+      margin-bottom: 2px;
+    }
+
+    .date-stamp {
+      background: var(--cream-parchment);
+      color: var(--espresso-dark);
+      border: 2px dashed var(--roast-brown);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 14px rgba(37, 29, 16, 0.22);
+      transform: rotate(2deg);
+    }
+
+    @keyframes gentleSwing {
+      0%, 100% {
+        transform: rotate(1.5deg);
+      }
+      50% {
+        transform: rotate(-2.5deg);
+      }
+    }
+
+    .masthead {
+      padding-top: 4px;
+      padding-right: 115px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .sheet {
+        padding: 46px 14px 26px;
+      }
+      .masthead {
+        padding-right: 0;
+      }
+      .hanging-date {
+        right: 14px;
+      }
+    }
+
+    h1 {
+      font-family: "Fraunces", serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4.6vw, 2.85rem);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--espresso-dark);
+      text-shadow: 0 1px 10px rgba(252, 250, 245, 0.85);
+    }
+
+    .desks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .desk-tag {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--espresso-dark);
+      border: 1px solid var(--roast-brown);
+      color: var(--caramel-tan);
+      font-size: 0.90rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .desk-tag:hover {
+      transform: translateY(-2px);
+      background: var(--caramel-tan);
+      color: var(--ivory-light);
+    }
+
+    .desk-tag.active-desk {
+      background: var(--roast-brown);
+      color: var(--ivory-light);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 98px;
+      padding: 13px 15px;
+      border-radius: 8px;
+      border: 1.5px solid var(--roast-brown);
+      background: rgba(252, 250, 245, 0.92);
+      color: var(--ink-text);
+      font-family: "Newsreader", serif;
+      font-size: 1.06rem;
+      line-height: 1.45;
+      resize: vertical;
+      box-shadow: 0 6px 18px rgba(37, 29, 16, 0.12);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      background: var(--ivory-light);
+      border-color: var(--espresso-dark);
+      box-shadow: 0 0 0 3px rgba(79, 57, 38, 0.25);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-stamp {
+      background: var(--roast-brown);
+      color: var(--ivory-light);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 29, 16, 0.22);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .btn-stamp:hover {
+      background: var(--espresso-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-clear {
+      background: rgba(252, 250, 245, 0.92);
+      color: var(--espresso-dark);
+      border: 1px solid var(--roast-brown);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-clear:hover {
+      background: var(--caramel-tan);
+      color: var(--ivory-light);
+    }
+
+    /* Compact inline prediction badge */
+    .inline-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--cream-parchment);
+      border: 2px solid var(--roast-brown);
+      box-shadow: 0 5px 14px rgba(37, 29, 16, 0.18);
+      animation: pressInk 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    .inline-stamp-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-text);
+    }
+
+    .inline-stamp-value {
+      font-family: "Fraunces", serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--espresso-dark);
+    }
+
+    @keyframes pressInk {
+      0% {
+        opacity: 0;
+        transform: scale(1.25) rotate(-6deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-2deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="hanging-date" aria-label="Current Date">
+      <span class="thread"></span>
+      <span class="knot"></span>
+      <div class="date-stamp" id="liveDate">Dec 4, 2026</div>
+    </div>
+
+    <header class="masthead">
+      <h1>El Clasificador Diario</h1>
+    </header>
+
+    <div class="desks">
+      <div class="desk-tag {% if prediction == 'World' %}active-desk{% endif %}">🌍 World</div>
+      <div class="desk-tag {% if prediction == 'Sports' %}active-desk{% endif %}">⛹️‍♂️ Sports</div>
+      <div class="desk-tag {% if prediction == 'Business' %}active-desk{% endif %}">🧑‍💻 Business</div>
+      <div class="desk-tag {% if prediction == 'Sci/Tech' %}active-desk{% endif %}">💻 Sci/Tech</div>
+    </div>
+
+    <form method="POST">
+      <textarea
+        id="headline"
+        name="headline"
+        placeholder="Drop a breaking headline here to sort it into the right section...">{{ headline }}</textarea>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button type="submit" class="btn-stamp">Classify</button>
+          <button type="button" class="btn-clear" onclick="clearForm()">Erase</button>
+        </div>
+
+        {% if prediction %}
+        <div class="inline-stamp" id="resultBadge">
+          <span class="inline-stamp-label">Desk</span>
+          <span class="inline-stamp-value">{{ prediction }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const dateEl = document.getElementById("liveDate");
+    if (dateEl) {
+      const now = new Date();
+      dateEl.textContent = now.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+
+    function clearForm() {
+      const box = document.getElementById("headline");
+      box.value = "";
+      box.focus();
+      const badge = document.getElementById("resultBadge");
+      if (badge) badge.style.display = "none";
+      document.querySelectorAll(".desk-tag").forEach((el) => el.classList.remove("active-desk"));
+    }
+  </script>
+</body>
+</html>
